@@ -1,0 +1,197 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Word Quest RPG</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:"Segoe UI",system-ui,sans-serif}
+body{background:#0b1020;color:#e8ecf5;min-height:100vh;display:flex;justify-content:center;padding:12px}
+#app{width:100%;max-width:780px}.screen{display:none}.screen.active{display:block}
+.card{background:#131b31;border:1px solid #26335a;border-radius:16px;padding:16px}
+h1{font-size:28px;color:#ffd166;text-align:center;margin-bottom:6px}h2{font-size:20px;margin-bottom:12px;color:#9ecbff}
+.sub{text-align:center;color:#93a2c4;margin-bottom:16px;font-size:14px}
+button{border:0;border-radius:12px;padding:12px 16px;font-size:15px;font-weight:700;cursor:pointer;color:#08111f;background:#7ee1ff}
+button.secondary{background:#2b3a63;color:#dbe6ff}button.danger{background:#ff6b7a;color:#2a0b12}
+button.mini{padding:7px 11px;font-size:13px;border-radius:9px;white-space:nowrap}
+button:disabled{opacity:.55;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap}.grow{flex:1}
+input{width:100%;padding:11px;border-radius:10px;border:1px solid #33436f;background:#0d1428;color:#e8ecf5;font-size:15px}
+label{display:block;font-size:12px;color:#93a2c4;margin:8px 0 4px}
+.list{max-height:360px;overflow:auto;display:grid;gap:8px}
+.word-item{display:flex;gap:8px;align-items:center;background:#0e162b;border:1px solid #26335a;border-radius:10px;padding:9px}
+.word-item .en{font-weight:800;color:#9ecbff;min-width:110px}.word-item .ko{flex:1}
+.small{font-size:12px;color:#8ea0c6}.nav{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.battle{position:relative;overflow:hidden}.fighter{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.avatar{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-size:28px;background:#1b2542;border:2px solid #46598d;flex:none}
+.npc .avatar{background:#2a1530;border-color:#a3567a}.npc.enrage .avatar{border-color:#ff3b3b;box-shadow:0 0 14px #ff3b3b}.name{font-weight:800}
+.hpbar{height:14px;background:#0d1428;border:1px solid #33436f;border-radius:99px;overflow:hidden;margin-top:5px}
+.hpfill{height:100%;width:100%;background:linear-gradient(90deg,#4ade80,#22c55e);transition:width .3s}
+.npc .hpfill{background:linear-gradient(90deg,#f87171,#ef4444)}.hpnum{font-size:12px;color:#93a2c4;margin-top:3px}
+.question{font-size:clamp(22px,6vw,32px);font-weight:900;text-align:center;margin:14px 0 4px}
+.prompt{text-align:center;color:#93a2c4;font-size:13px;margin-bottom:12px}
+.heal{display:none;text-align:center;margin:6px auto 0;width:max-content;max-width:100%;background:#4a1830;border:1px solid #ff7aa8;color:#ffb3cc;border-radius:99px;padding:5px 12px;font-size:13px;font-weight:800}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.choice{background:#1b2542;border:1px solid #33436f;color:#e8ecf5;padding:15px;border-radius:12px;font-size:15px;font-weight:700;text-align:left}
+.choice.correct{background:#14532d;border-color:#22c55e}.choice.wrong{background:#7f1d1d;border-color:#ef4444}
+.timerbar{height:8px;background:#0d1428;border-radius:99px;overflow:hidden;margin:10px 0 14px}.timerfill{height:100%;width:100%;background:#ffd166}
+.log{min-height:64px;margin-top:12px;background:#0d1428;border:1px solid #26335a;border-radius:12px;padding:10px;font-size:13px;color:#aebad6}
+.combo{position:absolute;right:14px;top:14px;font-weight:900;color:#ffd166;font-size:18px}
+.float{position:absolute;font-weight:900;pointer-events:none;animation:float 1s forwards;z-index:5}
+@keyframes float{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-38px)}}
+.shake{animation:shake .3s}@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.level{background:#0e162b;border:1px solid #26335a;border-radius:12px;padding:12px;cursor:pointer}
+.result{padding:22px}.result .head{text-align:center}.stars{font-size:34px;letter-spacing:6px;color:#ffd166}
+.radio-group{display:flex;gap:8px;flex-wrap:wrap}
+.radio-pill{flex:1;min-width:100px;background:#0e162b;border:1px solid #33436f;border-radius:12px;padding:11px;text-align:center;cursor:pointer;font-weight:700;color:#aebad6}
+.radio-pill.active{border-color:#7ee1ff;color:#7ee1ff;background:#122a3d}
+.wrongbox{margin-top:14px;background:#0d1428;border:1px solid #26335a;border-radius:12px;padding:12px}
+.wronghead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.wrongbox h3{font-size:15px;color:#ff9db0}
+.wrongitem{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid #1d2850}.wrongitem:last-child{border:0}
+.wrongitem b{color:#9ecbff;min-width:110px}.wrongitem span{flex:1}
+@media(max-width:520px){.choices{grid-template-columns:1fr}.wrongitem b{min-width:80px}}
+</style></head><body><div id="app">
+<section id="home" class="screen active"><div class="card"><h1>WORD QUEST RPG</h1><p class="sub">내 단어장으로 복습하거나, 새 단어를 난이도별로 배우세요!</p>
+<label>출제 단어 선택</label>
+<div class="radio-group" id="modeGroup"><div class="radio-pill active" data-mode="book">📒 내 단어장 단어로 배틀</div><div class="radio-pill" data-mode="tier">📚 단어장 밖 새 단어 학습</div></div>
+<div id="tierBox" style="display:none"><label style="margin-top:14px">새 단어 난이도</label>
+<div class="radio-group" id="tierGroup"><div class="radio-pill active" data-tier="beginner">초급</div><div class="radio-pill" data-tier="intermediate">중급</div><div class="radio-pill" data-tier="advanced">고급</div></div></div>
+<div class="row" style="margin-top:16px"><button id="levelSelectBtn" class="grow">레벨 선택</button><button id="randomBtn" class="grow">랜덤 매칭</button><button id="manageBtn" class="grow">내 단어장 관리</button></div>
+<div class="card" style="margin-top:14px"><div class="small">클리어: <b id="clearCount">0</b> / 15 · 내 단어장: <b id="wordCount">0</b>개 · 새 단어: 초급 194 / 중급 205 / 고급 224</div></div></div></section>
+<section id="levels" class="screen"><div class="card"><h2>레벨 선택</h2><div id="levelGrid" class="grid2"></div><div class="nav"><button class="secondary" data-go="home">← 홈</button></div></div></section>
+<section id="manage" class="screen"><div class="card"><h2>내 단어장</h2><p class="small" style="margin-bottom:8px">여기 등록한 단어만 "내 단어장 배틀"에 나옵니다. 난이도별 새 단어와는 별개입니다. (최소 4개 필요)</p>
+<div class="row"><div class="grow"><label>영어 단어</label><input id="enInput"></div><div class="grow"><label>한국어 뜻</label><input id="koInput"></div><div style="align-self:flex-end"><button id="addWord">추가</button></div></div>
+<input id="searchInput" placeholder="단어 검색" style="margin-top:10px">
+<div class="list" id="wordList" style="margin-top:14px"></div>
+<div class="nav"><button class="secondary" data-go="home">← 홈</button></div></div></section>
+<section id="battle" class="screen"><div class="card battle"><div class="combo" id="combo">COMBO x0</div>
+<div class="fighter player"><div class="avatar">🧙</div><div class="grow"><div class="name">플레이어 <span class="small" id="playerLevel"></span></div><div class="hpbar"><div class="hpfill" id="playerHp"></div></div><div class="hpnum" id="playerHpText"></div></div></div>
+<div class="fighter npc" id="npcBox"><div class="avatar" id="npcFace">👹</div><div class="grow"><div class="name" id="npcName">NPC</div><div class="hpbar"><div class="hpfill" id="npcHp"></div></div><div class="hpnum" id="npcHpText"></div></div></div>
+<div class="heal" id="healBadge">💖 회복 문제! 맞히면 HP +20~50</div>
+<div class="question" id="question"></div><div class="prompt" id="prompt"></div><div class="timerbar"><div class="timerfill" id="timer"></div></div><div class="choices" id="choices"></div><div class="log" id="log"></div><div class="nav"><button class="secondary" id="quitBtn">전투 종료</button></div></div></section>
+<section id="result" class="screen"><div class="card result"><div class="head"><div id="resultIcon" style="font-size:56px"></div><h2 id="resultTitle"></h2><div class="stars" id="resultStars"></div><p class="sub" id="resultText"></p></div>
+<div class="wrongbox" id="wrongBox"></div><div class="nav"><button id="retryBtn">다시 도전</button><button class="secondary" id="homeBtn">홈으로</button></div></div></section></div>
+<script>
+const LEVELS=[{"n": 1, "name": "초보 모험가 릴리", "face": "🧝‍♀️", "hp": 120, "dmg": 7, "acc": 0.45, "rate": 5000, "rnd": 2500}, {"n": 2, "name": "사냥꾼 브룩", "face": "🏹", "hp": 155, "dmg": 8, "acc": 0.48, "rate": 4800, "rnd": 2462}, {"n": 3, "name": "상인 톰", "face": "🧑‍🌾", "hp": 190, "dmg": 9, "acc": 0.5, "rate": 4600, "rnd": 2425}, {"n": 4, "name": "견습 기사 리온", "face": "🛡️", "hp": 225, "dmg": 10, "acc": 0.53, "rate": 4400, "rnd": 2388}, {"n": 5, "name": "도적 카이", "face": "🥷", "hp": 260, "dmg": 12, "acc": 0.55, "rate": 4200, "rnd": 2350}, {"n": 6, "name": "궁수 아라", "face": "🎯", "hp": 295, "dmg": 13, "acc": 0.57, "rate": 4000, "rnd": 2312}, {"n": 7, "name": "마법사 노바", "face": "🧙‍♂️", "hp": 330, "dmg": 14, "acc": 0.6, "rate": 3800, "rnd": 2275}, {"n": 8, "name": "기사단장 레온", "face": "⚔️", "hp": 365, "dmg": 15, "acc": 0.62, "rate": 3600, "rnd": 2238}, {"n": 9, "name": "암살자 베인", "face": "🗡️", "hp": 400, "dmg": 16, "acc": 0.65, "rate": 3400, "rnd": 2200}, {"n": 10, "name": "용사 가르드", "face": "🦸", "hp": 520, "dmg": 20, "acc": 0.75, "rate": 2900, "rnd": 2000}, {"n": 11, "name": "흑마법사 모르그", "face": "🧙‍♀️", "hp": 556, "dmg": 21, "acc": 0.77, "rate": 2820, "rnd": 1960}, {"n": 12, "name": "드래곤 라이더 제트", "face": "🐉", "hp": 592, "dmg": 22, "acc": 0.79, "rate": 2740, "rnd": 1920}, {"n": 13, "name": "심연의 수호자", "face": "🐙", "hp": 628, "dmg": 22, "acc": 0.81, "rate": 2660, "rnd": 1880}, {"n": 14, "name": "마왕 벨제부", "face": "😈", "hp": 664, "dmg": 23, "acc": 0.83, "rate": 2580, "rnd": 1840}, {"n": 15, "name": "최종 보스 카오스", "face": "💀", "hp": 700, "dmg": 24, "acc": 0.85, "rate": 2500, "rnd": 1800}];
+const BANK={"beginner": [["apple", "사과"], ["book", "책"], ["cat", "고양이"], ["dog", "개"], ["house", "집"], ["water", "물"], ["friend", "친구"], ["school", "학교"], ["happy", "행복한"], ["run", "달리다"], ["eat", "먹다"], ["sleep", "자다"], ["big", "큰"], ["small", "작은"], ["red", "빨간"], ["blue", "파란"], ["tree", "나무"], ["bird", "새"], ["milk", "우유"], ["bread", "빵"], ["door", "문"], ["window", "창문"], ["chair", "의자"], ["table", "탁자"], ["phone", "전화기"], ["money", "돈"], ["city", "도시"], ["river", "강"], ["mountain", "산"], ["rain", "비"], ["snow", "눈"], ["wind", "바람"], ["fire", "불"], ["star", "별"], ["moon", "달"], ["sun", "태양"], ["baby", "아기"], ["boy", "소년"], ["girl", "소녀"], ["man", "남자"], ["woman", "여자"], ["family", "가족"], ["mother", "어머니"], ["father", "아버지"], ["brother", "형제"], ["sister", "자매"], ["teacher", "선생님"], ["student", "학생"], ["doctor", "의사"], ["police", "경찰"], ["kitchen", "주방"], ["bedroom", "침실"], ["garden", "정원"], ["street", "거리"], ["store", "가게"], ["hospital", "병원"], ["airport", "공항"], ["train", "기차"], ["bus", "버스"], ["car", "자동차"], ["bike", "자전거"], ["walk", "걷다"], ["jump", "점프하다"], ["swim", "수영하다"], ["sing", "노래하다"], ["dance", "춤추다"], ["read", "읽다"], ["write", "쓰다"], ["listen", "듣다"], ["speak", "말하다"], ["open", "열다"], ["close", "닫다"], ["buy", "사다"], ["sell", "팔다"], ["give", "주다"], ["take", "가져가다"], ["find", "찾다"], ["help", "돕다"], ["love", "사랑"], ["hate", "미움"], ["cold", "차가운"], ["hot", "뜨거운"], ["new", "새로운"], ["old", "오래된"], ["good", "좋은"], ["bad", "나쁜"], ["fast", "빠른"], ["slow", "느린"], ["easy", "쉬운"], ["hard", "어려운"], ["early", "이른"], ["late", "늦은"], ["today", "오늘"], ["tomorrow", "내일"], ["yesterday", "어제"], ["morning", "아침"], ["night", "밤"], ["week", "주"], ["month", "개월"], ["year", "해"], ["animal", "동물"], ["food", "음식"], ["drink", "음료"], ["color", "색"], ["number", "숫자"], ["letter", "글자"], ["word", "단어"], ["name", "이름"], ["game", "게임"], ["music", "음악"], ["movie", "영화"], ["sport", "운동"], ["picture", "그림"], ["photo", "사진"], ["clothes", "옷"], ["shoes", "신발"], ["bag", "가방"], ["pen", "펜"], ["pencil", "연필"], ["paper", "종이"], ["desk", "책상"], ["floor", "바닥"], ["wall", "벽"], ["roof", "지붕"], ["road", "길"], ["bridge", "다리"], ["beach", "해변"], ["forest", "숲"], ["field", "들판"], ["farm", "농장"], ["market", "시장"], ["bank", "은행"], ["library", "도서관"], ["museum", "박물관"], ["church", "교회"], ["station", "역"], ["ticket", "표"], ["map", "지도"], ["key", "열쇠"], ["clock", "시계"], ["watch", "손목시계"], ["glass", "유리"], ["cup", "컵"], ["bottle", "병"], ["box", "상자"], ["shirt", "셔츠"], ["hat", "모자"], ["sock", "양말"], ["hand", "손"], ["foot", "발"], ["head", "머리"], ["eye", "눈동자"], ["ear", "귀"], ["nose", "코"], ["mouth", "입"], ["tooth", "이빨"], ["hair", "머리카락"], ["face", "얼굴"], ["body", "몸"], ["heart", "심장"], ["blood", "피"], ["bone", "뼈"], ["skin", "피부"], ["lion", "사자"], ["tiger", "호랑이"], ["bear", "곰"], ["horse", "말"], ["cow", "소"], ["pig", "돼지"], ["sheep", "양"], ["chicken", "닭"], ["duck", "오리"], ["fish", "물고기"], ["frog", "개구리"], ["snake", "뱀"], ["insect", "곤충"], ["butterfly", "나비"], ["bee", "벌"], ["ant", "개미"], ["flower", "꽃"], ["grass", "풀"], ["leaf", "잎"], ["seed", "씨앗"], ["fruit", "과일"], ["vegetable", "채소"], ["rice", "쌀"], ["meat", "고기"], ["egg", "달걀"], ["sugar", "설탕"], ["salt", "소금"], ["tea", "차"], ["coffee", "커피"], ["juice", "주스"], ["soup", "수프"]], "intermediate": [["achieve", "달성하다"], ["accept", "수락하다"], ["avoid", "피하다"], ["believe", "믿다"], ["borrow", "빌리다"], ["cancel", "취소하다"], ["compare", "비교하다"], ["consider", "고려하다"], ["decide", "결정하다"], ["describe", "묘사하다"], ["develop", "개발하다"], ["discover", "발견하다"], ["encourage", "격려하다"], ["expect", "기대하다"], ["explain", "설명하다"], ["improve", "향상시키다"], ["include", "포함하다"], ["increase", "증가하다"], ["influence", "영향을 주다"], ["invite", "초대하다"], ["manage", "관리하다"], ["mention", "언급하다"], ["offer", "제안하다"], ["organize", "조직하다"], ["prepare", "준비하다"], ["prevent", "막다"], ["promise", "약속하다"], ["provide", "제공하다"], ["realize", "깨닫다"], ["receive", "받다"], ["reduce", "줄이다"], ["refuse", "거절하다"], ["remain", "남다"], ["remember", "기억하다"], ["remove", "제거하다"], ["repeat", "반복하다"], ["replace", "대체하다"], ["require", "요구하다"], ["search", "검색하다"], ["separate", "분리하다"], ["suggest", "제안하다"], ["support", "지지하다"], ["survive", "생존하다"], ["translate", "번역하다"], ["travel", "여행하다"], ["treat", "치료하다"], ["trust", "신뢰하다"], ["understand", "이해하다"], ["volunteer", "자원봉사하다"], ["warning", "경고"], ["ability", "능력"], ["advantage", "장점"], ["amount", "양"], ["attention", "주의"], ["behavior", "행동"], ["benefit", "이익"], ["challenge", "도전"], ["chance", "기회"], ["choice", "선택"], ["community", "공동체"], ["condition", "조건"], ["confidence", "자신감"], ["conflict", "갈등"], ["culture", "문화"], ["decision", "결정"], ["detail", "세부 사항"], ["development", "발전"], ["difference", "차이"], ["direction", "방향"], ["education", "교육"], ["environment", "환경"], ["experience", "경험"], ["government", "정부"], ["history", "역사"], ["industry", "산업"], ["information", "정보"], ["language", "언어"], ["material", "재료"], ["measure", "측정"], ["message", "메시지"], ["method", "방법"], ["nature", "자연"], ["opinion", "의견"], ["opportunity", "호기"], ["population", "인구"], ["problem", "문제"], ["process", "과정"], ["purpose", "목적"], ["quality", "품질"], ["relationship", "관계"], ["research", "연구"], ["resource", "자원"], ["result", "결과"], ["science", "과학"], ["service", "서비스"], ["situation", "상황"], ["society", "사회"], ["solution", "해결책"], ["technology", "기술"], ["tradition", "전통"], ["value", "가치"], ["weather", "날씨"], ["abandon", "포기하다"], ["absorb", "흡수하다"], ["accomplish", "성취하다"], ["acquire", "얻다"], ["adapt", "적응하다"], ["adjust", "조정하다"], ["announce", "발표하다"], ["appear", "나타나다"], ["apply", "신청하다"], ["approve", "승인하다"], ["argue", "논쟁하다"], ["arise", "발생하다"], ["assume", "가정하다"], ["attach", "부착하다"], ["attempt", "시도하다"], ["attract", "끌다"], ["balance", "균형"], ["behave", "처신하다"], ["belong", "속하다"], ["budget", "예산"], ["campaign", "캠페인"], ["candidate", "후보"], ["capacity", "수용력"], ["category", "범주"], ["circumstance", "환경"], ["collapse", "무너지다"], ["combine", "결합하다"], ["commit", "저지르다"], ["communicate", "소통하다"], ["compete", "경쟁하다"], ["complete", "완성하다"], ["concentrate", "집중하다"], ["concern", "걱정"], ["conduct", "수행하다"], ["confirm", "확인하다"], ["connect", "연결하다"], ["consequence", "결말"], ["consist", "구성되다"], ["construct", "건설하다"], ["consult", "상담하다"], ["contain", "담다"], ["continue", "계속하다"], ["contribute", "기여하다"], ["control", "통제하다"], ["convert", "변환하다"], ["cooperate", "협력하다"], ["create", "만들다"], ["criticize", "비판하다"], ["damage", "손상"], ["decline", "감소하다"], ["defend", "방어하다"], ["define", "정의하다"], ["deliver", "전달하다"], ["demand", "수요"], ["demonstrate", "증명하다"], ["depend", "의존하다"], ["design", "설계하다"], ["desire", "욕망"], ["destroy", "파괴하다"], ["determine", "판정하다"], ["distribute", "배포하다"], ["divide", "나누다"], ["document", "문서"], ["domestic", "국내의"], ["emerge", "부상하다"], ["employ", "고용하다"], ["enable", "가능하게 하다"], ["encounter", "마주치다"], ["engage", "참여시키다"], ["ensure", "보장하다"], ["enter", "들어가다"], ["estimate", "추정하다"], ["evaluate", "평가하다"], ["expand", "확장하다"], ["explore", "탐색하다"], ["extend", "연장하다"], ["feature", "특징"], ["focus", "초점"], ["function", "기능"], ["generate", "생성하다"], ["identify", "식별하다"], ["impact", "충격"], ["indicate", "나타내다"], ["individual", "개인"], ["involve", "관련시키다"], ["issue", "쟁점"], ["maintain", "유지하다"], ["obtain", "획득하다"], ["occur", "일어나다"], ["participate", "참가하다"], ["perform", "공연하다"], ["potential", "잠재력"], ["predict", "예측하다"], ["promote", "촉진하다"], ["protect", "보호하다"], ["publish", "출판하다"], ["reflect", "반영하다"], ["release", "출시하다"], ["respond", "응답하다"], ["reveal", "드러내다"], ["select", "선택하다"], ["transfer", "이전하다"], ["transform", "변형시키다"]], "advanced": [["accommodate", "수용하다"], ["accompany", "동행하다"], ["accumulate", "축적하다"], ["acknowledge", "인정하다"], ["advocate", "옹호하다"], ["alleviate", "완화하다"], ["ambiguity", "모호성"], ["anticipate", "예상하다"], ["arbitrary", "임의의"], ["assess", "평가하다"], ["attribute", "속성"], ["authentic", "진정한"], ["autonomous", "자율적인"], ["bureaucracy", "관료제"], ["coincide", "일치하다"], ["comprehensive", "포괄적인"], ["compromise", "타협"], ["conceive", "구상하다"], ["condemn", "비난하다"], ["constrain", "제약하다"], ["contradict", "모순되다"], ["controversy", "논란"], ["conventional", "전통적인"], ["credibility", "신뢰성"], ["crucial", "결정적인"], ["degrade", "저하시키다"], ["deliberate", "의도적인"], ["democratic", "민주적인"], ["deteriorate", "악화되다"], ["dilemma", "딜레마"], ["discriminate", "차별하다"], ["disproportionate", "불균형한"], ["diverse", "다양한"], ["dominate", "지배하다"], ["elaborate", "정교한"], ["eligible", "자격 있는"], ["emphasize", "강조하다"], ["empirical", "경험적인"], ["endorse", "지지하다"], ["enhance", "높이다"], ["establish", "설립하다"], ["evident", "분명한"], ["exaggerate", "과장하다"], ["exclusive", "배타적인"], ["explicit", "명시적인"], ["facilitate", "용이하게 하다"], ["feasible", "실행 가능한"], ["fluctuate", "변동하다"], ["formulate", "공식화하다"], ["fundamental", "근본적인"], ["hierarchy", "계층"], ["hypothesis", "가설"], ["implement", "실행하다"], ["incentive", "유인"], ["inevitable", "불가피한"], ["inherent", "본질적인"], ["initiate", "착수하다"], ["integrate", "통합하다"], ["intervene", "개입하다"], ["justification", "정당화"], ["legitimate", "합법적인"], ["manipulate", "조작하다"], ["mitigate", "경감하다"], ["negotiate", "협상하다"], ["notion", "개념"], ["obligation", "의무"], ["obscure", "모호한"], ["paradox", "역설"], ["perceive", "인식하다"], ["persistent", "끈질긴"], ["perspective", "관점"], ["phenomenon", "현상"], ["plausible", "그럴듯한"], ["precedent", "선례"], ["predominant", "지배적인"], ["premise", "전제"], ["prevail", "우세하다"], ["priority", "우선순위"], ["profound", "심오한"], ["prominent", "저명한"], ["proportion", "비율"], ["prospect", "전망"], ["rationale", "근거"], ["reconcile", "화해시키다"], ["redundant", "불필요한"], ["refute", "반박하다"], ["regulate", "규제하다"], ["relevant", "관련 있는"], ["reluctant", "꺼리는"], ["resilient", "회복력 있는"], ["restrict", "제한하다"], ["scrutiny", "면밀한 검토"], ["subsequent", "이후의"], ["substantial", "상당한"], ["sustainable", "지속 가능한"], ["tentative", "잠정적인"], ["threshold", "임계점"], ["transparent", "투명한"], ["unprecedented", "전례 없는"], ["viable", "존속 가능한"], ["vulnerable", "취약한"], ["abide", "준수하다"], ["abrupt", "갑작스러운"], ["acclaim", "찬사"], ["adverse", "불리한"], ["albeit", "비록 ~이지만"], ["allegiance", "충성"], ["amend", "수정하다"], ["ample", "충분한"], ["appease", "달래다"], ["arduous", "힘든"], ["articulate", "명료하게 말하다"], ["aspiration", "열망"], ["assert", "주장하다"], ["assumption", "가정"], ["attain", "달성하다"], ["austere", "검소한"], ["benevolent", "자비로운"], ["brevity", "간결함"], ["candid", "솔직한"], ["coherent", "일관된"], ["coincidence", "우연의 일치"], ["collaborate", "협력하다"], ["compelling", "설득력 있는"], ["compliance", "준수"], ["condense", "압축하다"], ["confront", "직면하다"], ["consecutive", "연속적인"], ["consensus", "합의"], ["consolidate", "통합하다"], ["conspicuous", "눈에 띄는"], ["constitute", "구성하다"], ["contemplate", "숙고하다"], ["contemporary", "동시대의"], ["converge", "수렴하다"], ["criterion", "기준"], ["curtail", "축소하다"], ["deceptive", "기만적인"], ["deficit", "적자"], ["deplete", "고갈시키다"], ["deploy", "배치하다"], ["designate", "지정하다"], ["deter", "단념시키다"], ["devise", "고안하다"], ["discern", "식별하다"], ["discrepancy", "불일치"], ["disparate", "이질적인"], ["dissipate", "소멸시키다"], ["diverge", "갈라지다"], ["elicit", "이끌어내다"], ["eliminate", "제거하다"], ["embody", "구현하다"], ["encompass", "포괄하다"], ["endeavor", "노력"], ["equilibrium", "평형"], ["erratic", "불규칙한"], ["exacerbate", "악화시키다"], ["expenditure", "지출"], ["extraneous", "외부의"], ["foster", "촉진하다"], ["fragment", "조각"], ["grapple", "씨름하다"], ["hamper", "방해하다"], ["hinder", "저해하다"], ["ideology", "이념"], ["immense", "막대한"], ["impartial", "공정한"], ["imperative", "필수적인"], ["implicit", "암시적인"], ["incorporate", "포함하다"], ["indispensable", "필수불가결한"], ["innate", "타고난"], ["insight", "통찰"], ["instigate", "선동하다"], ["intrinsic", "고유한"], ["juxtapose", "나란히 놓다"], ["lucrative", "수익성 좋은"], ["magnify", "확대하다"], ["meticulous", "꼼꼼한"], ["moderate", "적당한"], ["momentum", "운동량"], ["mundane", "평범한"], ["nuance", "미묘한 차이"], ["obstacle", "장애물"], ["omnipresent", "편재하는"], ["optimistic", "낙관적인"], ["overhaul", "전면 개편"], ["paramount", "가장 중요한"], ["perpetuate", "영속시키다"], ["pivotal", "핵심적인"], ["pragmatic", "실용적인"], ["prevalent", "널리 퍼진"], ["prohibit", "금지하다"], ["proliferate", "급증하다"], ["quintessential", "전형적인"], ["reciprocal", "상호적인"], ["reiterate", "반복하다"], ["repercussion", "반향"], ["rigorous", "엄격한"], ["salient", "두드러진"], ["scrutinize", "면밀히 검토하다"], ["sporadic", "산발적인"], ["stipulate", "규정하다"], ["substantiate", "입증하다"], ["succinct", "간결한"], ["supersede", "대체하다"], ["surge", "급증"], ["tangible", "유형의"], ["tenacious", "끈질긴"], ["turbulent", "격동적인"], ["ubiquitous", "어디에나 있는"], ["unanimous", "만장일치의"], ["undergo", "겪다"], ["undermine", "약화시키다"], ["unfathomable", "헤아릴 수 없는"], ["untenable", "지탱할 수 없는"], ["utilize", "활용하다"], ["verdict", "판결"], ["versatile", "다재다능한"], ["vindicate", "정당성을 입증하다"], ["volatile", "휘발성의"], ["warrant", "보증하다"], ["wither", "시들다"], ["yield", "산출하다"]]};
+const DEFAULT_BOOK=[["apple", "사과"], ["book", "책"], ["cat", "고양이"], ["dog", "개"], ["house", "집"], ["water", "물"], ["friend", "친구"], ["school", "학교"], ["happy", "행복한"], ["run", "달리다"]];
+const TIME_MS={book:10000,beginner:11000,intermediate:10000,advanced:9000};
+const PLAYER_HP=350;
+const LS_BOOK="wqrpg_book_v4",LS_REC="wqrpg_records_v4";
+let book=JSON.parse(localStorage.getItem(LS_BOOK)||"null");
+if(!Array.isArray(book)||!book.length){book=DEFAULT_BOOK.map(([en,ko])=>({en,ko}));saveBook();}
+let records=JSON.parse(localStorage.getItem(LS_REC)||"{}");
+let settings={mode:"book",tier:"beginner"};let B=null;
+const $=id=>document.getElementById(id);
+function saveBook(){localStorage.setItem(LS_BOOK,JSON.stringify(book));}
+function saveRecords(){localStorage.setItem(LS_REC,JSON.stringify(records));}
+function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));$(id).classList.add("active");}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function rand(a){return a[Math.floor(Math.random()*a.length)];}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function inBook(en){return book.some(w=>w.en.toLowerCase()===en.toLowerCase());}
+function pool(){return settings.mode==="book"?book:BANK[settings.tier].map(([en,ko])=>({en,ko}));}
+function renderHome(){$("clearCount").textContent=Object.keys(records).length;$("wordCount").textContent=book.length;
+$("tierBox").style.display=settings.mode==="tier"?"block":"none";
+document.querySelectorAll("#modeGroup .radio-pill").forEach(p=>p.classList.toggle("active",p.dataset.mode===settings.mode));
+document.querySelectorAll("#tierGroup .radio-pill").forEach(p=>p.classList.toggle("active",p.dataset.tier===settings.tier));}
+function renderLevels(){const g=$("levelGrid");g.innerHTML="";LEVELS.forEach(l=>{const r=records[l.n];const d=document.createElement("div");d.className="level";
+d.innerHTML=`<div>${l.face} LV.${l.n} ${l.name}</div><div class="small">NPC HP ${l.hp} · 공격 ${l.dmg}${l.n>=10?" · 💖회복":""}</div><div class="small">${r?"클리어 · "+"★".repeat(r.stars)+"☆".repeat(3-r.stars):"미클리어"}</div>`;d.onclick=()=>startBattle(l.n);g.appendChild(d);});}
+function renderBook(){const q=$("searchInput").value.trim().toLowerCase();const list=$("wordList");list.innerHTML="";
+book.forEach((w,i)=>{if(q&&!(w.en.toLowerCase().includes(q)||w.ko.includes(q)))return;
+const d=document.createElement("div");d.className="word-item";d.innerHTML=`<span class="en">${esc(w.en)}</span><span class="ko">${esc(w.ko)}</span>`;
+const e=document.createElement("button");e.className="secondary";e.textContent="수정";
+e.onclick=()=>{const en=prompt("영어 단어",w.en);if(en===null)return;const ko=prompt("한국어 뜻",w.ko);if(ko===null)return;if(!en.trim()||!ko.trim())return alert("빈 값은 저장할 수 없습니다.");book[i]={en:en.trim(),ko:ko.trim()};saveBook();renderBook();};
+const x=document.createElement("button");x.className="danger";x.textContent="삭제";
+x.onclick=()=>{if(confirm("삭제할까요?")){book.splice(i,1);saveBook();renderBook();}};
+d.append(e,x);list.appendChild(d);});}
+function startBattle(n){
+ const p=pool();if(p.length<4){alert("내 단어장에 단어가 4개 이상 필요합니다. 단어장을 먼저 채워 주세요.");return;}
+ const L=LEVELS[n-1];
+ B={L,pool:p,mode:settings.mode,tier:settings.tier,playerHp:PLAYER_HP,playerMax:PLAYER_HP,npcHp:L.hp,npcMax:L.hp,combo:0,correct:0,total:0,wrong:new Map(),qt:null,nt:null,locked:false,ended:false,enraged:false};
+ $("npcBox").classList.remove("enrage");
+ $("npcName").textContent=`LV.${L.n} ${L.name}`;$("npcFace").textContent=L.face;
+ const label=settings.mode==="book"?"내 단어장":({beginner:"초급",intermediate:"중급",advanced:"고급"}[settings.tier]+" 새 단어");
+ $("playerLevel").textContent=`· ${label}`;$("log").textContent=`출제: ${label} · NPC HP가 30% 이하가 되면 분노해서 더 빠르고 세게 공격합니다!${n>=10?" 💖 회복 문제 15%":""}`;
+ show("battle");updateHp();nextQuestion();scheduleNpc();}
+function updateHp(){$("playerHp").style.width=Math.max(0,B.playerHp/B.playerMax*100)+"%";$("npcHp").style.width=Math.max(0,B.npcHp/B.npcMax*100)+"%";
+$("playerHpText").textContent=`HP ${Math.max(0,Math.round(B.playerHp))} / ${B.playerMax}`;$("npcHpText").textContent=`HP ${Math.max(0,Math.round(B.npcHp))} / ${B.npcMax}`;$("combo").textContent=`COMBO x${B.combo}`;
+if(!B.enraged&&B.npcHp>0&&B.npcHp<=B.npcMax*.3){B.enraged=true;$("npcBox").classList.add("enrage");log(`🔥 ${B.L.name}이(가) 분노했습니다! 공격이 빨라지고 강해집니다!`);}}
+function log(t){$("log").textContent=t;}
+function floatText(t,c){const f=document.createElement("div");f.className="float";f.textContent=t;f.style.color=c;f.style.left=(20+Math.random()*55)+"%";f.style.top="45%";$("battle").appendChild(f);setTimeout(()=>f.remove(),1000);}
+function shake(){$("battle").classList.add("shake");setTimeout(()=>$("battle").classList.remove("shake"),320);}
+function makeQuestion(){const t=rand(B.pool);const mode=Math.random()<.5?"en2ko":"ko2en";
+ const others=shuffle(B.pool.filter(w=>w.en!==t.en&&(mode==="en2ko"?w.ko!==t.ko:true))).slice(0,3).map(w=>mode==="en2ko"?w.ko:w.en);
+ const a=mode==="en2ko"?t.ko:t.en;return{target:t,mode,answer:a,options:shuffle([a,...others]),heal:B.L.n>=10&&Math.random()<.15};}
+function nextQuestion(){if(B.ended)return;B.current=makeQuestion();B.locked=false;const q=B.current;
+ $("question").textContent=q.mode==="en2ko"?q.target.en:q.target.ko;
+ $("prompt").textContent=q.mode==="en2ko"?"이 단어의 뜻은?":"이 뜻에 맞는 영어 단어는?";
+ $("healBadge").style.display=q.heal?"block":"none";
+ const box=$("choices");box.innerHTML="";q.options.forEach(op=>{const b=document.createElement("button");b.className="choice";b.textContent=op;b.onclick=()=>answer(op,b);box.appendChild(b);});
+ const limit=B.mode==="book"?TIME_MS.book:TIME_MS[B.tier];clearInterval(B.qt);const t0=Date.now();
+ B.qt=setInterval(()=>{const left=limit-(Date.now()-t0);$("timer").style.width=Math.max(0,left/limit*100)+"%";if(left<=0){clearInterval(B.qt);if(!B.locked)miss();}},50);}
+function addWrong(){const t=B.current.target;B.wrong.set(t.en,t.ko);}
+function answer(c,btn){if(B.locked||B.ended)return;B.locked=true;clearInterval(B.qt);B.total++;
+ const bs=[...document.querySelectorAll(".choice")];bs.forEach(b=>b.disabled=true);const q=B.current;
+ if(c===q.answer){B.correct++;B.combo++;const d=15+Math.min(B.combo,6)*2;B.npcHp-=d;let msg=`정답! ${q.target.en} = ${q.target.ko} · NPC에게 ${d} 피해!`;
+  if(q.heal){const h=20+Math.floor(Math.random()*31);B.playerHp=Math.min(B.playerMax,B.playerHp+h);msg+=` 💖 HP +${h} 회복!`;floatText(`+${h} HP`,"#ff9db0");}
+  btn.classList.add("correct");floatText(`-${d}`,"#4ade80");log(msg);updateHp();}
+ else{B.combo=0;const d=15;B.playerHp-=d;addWrong();log(`오답! 정답은 ${q.answer} · 플레이어가 ${d} 피해!${q.heal?" (회복 기회를 놓쳤습니다)":""}`);btn.classList.add("wrong");bs.find(b=>b.textContent===q.answer)?.classList.add("correct");floatText(`-${d}`,"#ff6b7a");shake();updateHp();}
+ if(checkEnd())return;setTimeout(nextQuestion,800);}
+function miss(){B.locked=true;B.total++;B.combo=0;const d=10;B.playerHp-=d;addWrong();log(`시간 초과! 정답은 ${B.current.answer} · 플레이어가 ${d} 피해!`);
+ document.querySelectorAll(".choice").forEach(b=>{b.disabled=true;if(b.textContent===B.current.answer)b.classList.add("correct");});
+ floatText(`-${d}`,"#ff6b7a");updateHp();if(checkEnd())return;setTimeout(nextQuestion,800);}
+function scheduleNpc(){clearTimeout(B.nt);const L=B.L;const k=B.enraged?.7:1;
+ B.nt=setTimeout(()=>{if(B.ended)return;
+ if(Math.random()<Math.min(.95,L.acc+(B.enraged?.08:0))){let d=Math.round(L.dmg*(B.enraged?1.25:1));let crit=false;
+  if(L.n>=5&&Math.random()<.15){d=Math.round(d*1.6);crit=true;}
+  B.playerHp-=d;log(`${crit?"💥 강공격! ":""}${L.name}의 공격! 플레이어가 ${d} 피해를 입었습니다.`);floatText(`NPC -${d}`,crit?"#ff3b3b":"#ff6b7a");shake();}
+ else log(`${L.name}의 공격이 빗나갔습니다!`);updateHp();if(checkEnd())return;scheduleNpc();},(L.rate+Math.random()*L.rnd)*k);}
+function checkEnd(){if(B.npcHp<=0){endBattle(true);return true;}if(B.playerHp<=0){endBattle(false);return true;}return false;}
+function setAddedState(btn){btn.disabled=true;btn.classList.add("secondary");btn.textContent="✓ 추가됨";}
+function renderWrong(){
+ const wb=$("wrongBox");
+ if(B.wrong.size===0){wb.innerHTML="<h3>틀린 단어</h3><div class='small'>틀린 단어가 없습니다. 완벽해요! 🎉</div>";return;}
+ const canAdd=B.mode==="tier";
+ wb.innerHTML="";
+ const head=document.createElement("div");head.className="wronghead";
+ head.innerHTML=`<h3>틀린 단어 ${B.wrong.size}개</h3>`;
+ const allBtn=document.createElement("button");allBtn.className="mini";allBtn.textContent="전체 단어장에 추가";
+ const btns=[];
+ if(canAdd)head.appendChild(allBtn);
+ wb.appendChild(head);
+ [...B.wrong].forEach(([en,ko])=>{
+  const row=document.createElement("div");row.className="wrongitem";
+  row.innerHTML=`<b>${esc(en)}</b><span>${esc(ko)}</span>`;
+  if(canAdd){
+   const b=document.createElement("button");b.className="mini";
+   if(inBook(en)){b.textContent="이미 단어장에 있음";b.className="mini secondary";b.disabled=true;}
+   else{b.textContent="＋ 단어장에 추가";
+    b.onclick=()=>{if(!inBook(en)){book.push({en,ko});saveBook();}setAddedState(b);updateAllBtn();};
+    btns.push(b);}
+   row.appendChild(b);
+  }
+  wb.appendChild(row);
+ });
+ function updateAllBtn(){if(btns.every(b=>b.disabled)){allBtn.disabled=true;allBtn.classList.add("secondary");allBtn.textContent="✓ 모두 추가됨";}}
+ allBtn.onclick=()=>{btns.forEach(b=>{if(!b.disabled)b.click();});};
+ updateAllBtn();
+}
+function endBattle(win){B.ended=true;clearInterval(B.qt);clearTimeout(B.nt);
+ if(win){const acc=B.total?Math.round(B.correct/B.total*100):0;const s=acc>=90?3:acc>=70?2:1;const o=records[B.L.n]||{stars:0};
+  records[B.L.n]={stars:Math.max(o.stars,s),accuracy:acc};saveRecords();
+  $("resultIcon").textContent="🏆";$("resultTitle").textContent="승리!";$("resultStars").textContent="★".repeat(s)+"☆".repeat(3-s);$("resultText").textContent=`${B.L.name}을(를) 격파했습니다! 정답률 ${acc}% (${B.correct}/${B.total})`;}
+ else{$("resultIcon").textContent="💀";$("resultTitle").textContent="패배…";$("resultStars").textContent="☆☆☆";$("resultText").textContent=`${B.L.name}에게 패배했습니다. 정답 ${B.correct}/${B.total}`;}
+ renderWrong();show("result");}
+document.querySelectorAll("#modeGroup .radio-pill").forEach(p=>p.onclick=()=>{settings.mode=p.dataset.mode;renderHome();});
+document.querySelectorAll("#tierGroup .radio-pill").forEach(p=>p.onclick=()=>{settings.tier=p.dataset.tier;renderHome();});
+$("levelSelectBtn").onclick=()=>{renderLevels();show("levels");};
+$("randomBtn").onclick=()=>startBattle(1+Math.floor(Math.random()*15));
+$("manageBtn").onclick=()=>{renderBook();show("manage");};
+$("addWord").onclick=()=>{const en=$("enInput").value.trim(),ko=$("koInput").value.trim();
+ if(!en||!ko)return alert("영어 단어와 한국어 뜻을 모두 입력하세요.");
+ if(inBook(en))return alert("이미 등록된 단어입니다.");
+ book.push({en,ko});saveBook();$("enInput").value="";$("koInput").value="";renderBook();};
+$("searchInput").oninput=renderBook;
+$("quitBtn").onclick=()=>{if(B){B.ended=true;clearInterval(B.qt);clearTimeout(B.nt);}show("home");renderHome();};
+$("retryBtn").onclick=()=>{settings.mode=B.mode;settings.tier=B.tier;startBattle(B.L.n);};$("homeBtn").onclick=()=>{show("home");renderHome();};
+document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{show(b.dataset.go);if(b.dataset.go==="home")renderHome();});
+renderHome();
+</script></body></html>
